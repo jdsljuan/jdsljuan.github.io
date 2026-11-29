@@ -14,12 +14,15 @@
             --primary-color: #3b82f6; /* Blue 500 */
             --secondary-color: #10b981; /* Emerald 500 */
             --bg-color: #f4f4f4; /* Gray 50 */
+            --cardCount: 0;
+            perspective: 800px;
         }
         body {
             width: 100%;
             height: 100%;
             font-family: 'Inter', sans-serif;
             background-color: var(--bg-color);
+            transform-style: preserve-3d;
         }
         .main-container {
             z-index: 1;
@@ -49,11 +52,60 @@
             left: -200px;
             background-color: transparent;
             z-index: 3;
-            transition: all 1s ease, background 250ms ease-in;
+            transition: left 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                        top 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                        transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        box-shadow 0.3s ease,
+                        opacity 0.4s ease,
+                        filter 0.4s ease,
+                        background 250ms ease-in;
             border-radius: 10px;
             border: 2px solid #ffffffbc; 
             background-position: center;
             background-size: cover;
+            will-change: left, top, transform;
+        }
+
+        /* Estado durante barajado: las cartas "levitan" ligeramente */
+        .card.shuffling {
+            box-shadow: 0 8px 32px 4px rgba(80, 60, 200, 0.45), 0 2px 8px rgba(0,0,0,0.3);
+            filter: brightness(1.12) saturate(1.2);
+        }
+
+        /* Overlay de "barajando..." */
+        #shuffleOverlay {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            background: rgba(20, 10, 40, 0.82);
+            color: #e0d4ff;
+            font-size: 1rem;
+            font-weight: bold;
+            letter-spacing: 0.08em;
+            padding: 10px 28px;
+            border-radius: 50px;
+            border: 1px solid rgba(180,120,255,0.4);
+            box-shadow: 0 4px 24px rgba(120, 60, 255, 0.4);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        #shuffleOverlay.visible {
+            opacity: 1;
+        }
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+        #shuffleOverlay .shuffle-icon {
+            display: inline-block;
+            animation: spin-slow 1s linear infinite;
+            font-size: 1.1rem;
         }
 
         .card-1{
@@ -102,25 +154,20 @@
 
         .card:hover{
             z-index: 10;
-            /* border: 2px solid rgba(255, 218, 9, 0.727); */
             background-color: transparent;
             box-shadow: -0px -0px 15px 15px rgba(255, 255, 255, 0.498);
         }
 
         .card.active{
-            z-index: 10;
+            z-index: 10 !important;
             background-color: transparent;
             box-shadow: -0px -0px 15px 20px rgba(255, 255, 255, 0.6);
         }
 
         .card.inactive{
-            z-index: 3;
             background-color: rgb(255, 218, 9, 0.1);
             opacity: 0.1;
-            box-shadow: -0px -0px 1px 1px rgba(255, 255, 0, 0.1);
             filter: blur(4px);
-            width: 0px;
-            height: 0px;
         }
 
         .btnSelect {
@@ -135,12 +182,11 @@
             box-shadow: 2px 2px 5px 5px rgba(0, 0, 0, 0.545);
             display: none;
             color: white;
-            z-index: 10;
         }
 
         .card.active .btnSelect {
             display: block;
-            z-index: 10;
+            z-index: 10 !important;
         }
 
         dialog img {
@@ -157,8 +203,8 @@
             max-height: 360px;
         }
 
-        #selectedCardsModal a:nth-of-type(1)::after {
-            content: "1";
+        #selectedCardsModal a::after {
+            content: var(--cardCount);
             width: 35px;
             background-color: #000;
             display: inline-block;
@@ -174,73 +220,7 @@
             border: 2px dashed white;
         }
 
-        #selectedCardsModal a:nth-of-type(2)::after {
-            content: "2";
-            width: 35px;
-            background-color: #000;
-            display: inline-block;
-            position: relative;
-            left: -30px;
-            height: 35px;
-            top: -200px;
-            font-size: 20px;
-            border-radius: 10px;
-            color: white;
-            font-weight: bolder;
-            font-style: italic;
-            border: 2px dashed white;
-        }
-
-        #selectedCardsModal a:nth-of-type(3)::after {
-            content: "3";
-            width: 35px;
-            background-color: #000;
-            display: inline-block;
-            position: relative;
-            left: -30px;
-            height: 35px;
-            top: -200px;
-            font-size: 20px;
-            border-radius: 10px;
-            color: white;
-            font-weight: bolder;
-            font-style: italic;
-            border: 2px dashed white;
-        }
-
-        #selectedCardsModal a:nth-of-type(4)::after {
-            content: "4";
-            width: 35px;
-            background-color: #000;
-            display: inline-block;
-            position: relative;
-            left: -30px;
-            height: 35px;
-            top: -200px;
-            font-size: 20px;
-            border-radius: 10px;
-            color: white;
-            font-weight: bolder;
-            font-style: italic;
-            border: 2px dashed white;
-        }
-
-        #selectedCardsModal a:nth-of-type(5)::after {
-            content: "5";
-            width: 35px;
-            background-color: #000;
-            display: inline-block;
-            position: relative;
-            left: -30px;
-            height: 35px;
-            top: -200px;
-            font-size: 20px;
-            border-radius: 10px;
-            color: white;
-            font-weight: bolder;
-            font-style: italic;
-            border: 2px dashed white;
-        }
+       
 
         ::backdrop{
             background-color: #000000b1;
@@ -416,9 +396,18 @@
                     id="menu-edicion"
                     class="absolute left-0 mt-0 w-48 bg-white border border-gray-200 text-gray-900 shadow-xl hidden group-hover:block"
                     role="menu"
-                    aria-orientation="vertical"
-                   
+                    aria-orientation="vertical" 
                 >
+                    <a id="" href="javascript:void(0);" class="flex items-center px-4 py-2 hover:bg-gray-500 hover:text-white transition duration-150 ease-in-out" role="menuitem">
+                        <input type="checkbox" class="mr-3 w-4" id="fullDeckCheck" value="false"> Set Completo
+                    </a>
+                    <hr>
+                    <a id="" href="javascript:void(0);" class="flex items-center px-4 py-2 hover:bg-gray-500 hover:text-white transition duration-150 ease-in-out" role="menuitem">
+                         <input type="checkbox" class="mr-3 w-4" id="rotationCheck" value="false"> Activar Inversor
+                    </a>
+                    <hr>
+                    <p class="text-gray-400 italic mt-2 mb-1 text-xs text-center">Personalización</p>
+                    <hr>
                     <a id="btnNextArcana" href="javascript:void(0);" class="flex items-center px-4 py-2 hover:bg-gray-500 hover:text-white transition duration-150 ease-in-out" role="menuitem">
                         <i class="fa fa-refresh mr-3 w-4"></i> Cambiar Arcana
                     </a>
@@ -430,6 +419,7 @@
                     <a id="btnSelectCardback" href="javascript:void(0);" class="flex items-center px-4 py-2 hover:bg-gray-500 hover:text-white transition duration-150 ease-in-out" role="menuitem">
                         <i class="fa fa-cube mr-3 w-4"></i> Cambiar Cubierta
                     </a>
+
                 </div>
             </div>
 
@@ -453,8 +443,11 @@
                         <i class="fa fa-book mr-3 w-4"></i> Documentación
                     </a>
                     <hr>
-                    <a onclick="document.getElementById('astrosModal').showModal();"  
-                        href="javascript:void(0);" 
+                    <a href="javascript:void(0);" class="flex items-center px-4 py-2 hover:bg-gray-500 hover:text-white transition duration-150 ease-in-out" role="menuitem">
+                        <i class="fa fa-bullseye mr-3 w-4"></i> Moneda / Dado
+                    </a>
+                    <hr>
+                    <a onclick="document.getElementById('astrosModal').showModal();" href="javascript:void(0);" 
                         class="flex items-center px-4 py-2 hover:bg-gray-500 hover:text-white transition duration-150 ease-in-out" 
                         role="menuitem">
                         <i class="fa fa-mars mr-3 w-4"></i> Cátalogo Zodiacal 
@@ -493,6 +486,12 @@
             </div>
         </div>
     </nav>
+
+    <!-- Overlay indicador de barajado -->
+    <div id="shuffleOverlay">
+        <span class="shuffle-icon">✦</span>
+        <span>Barajando...</span>
+    </div>
 
     <dialog id="selectedCardsModal" closedby="any" class="rounded-2xl p-7 bg-transparent text-center"></dialog>
 
